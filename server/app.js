@@ -1,22 +1,52 @@
+
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 
+const authRoutes = require('./routes/authRoutes');
+const {
+  notFound,
+  errorHandler
+} = require('./middleware/errorMiddleware');
+
 const app = express();
 
+// Trust the reverse proxy in production
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 2);
+}
+
+// Security headers
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_ORIGIN, credentials: true }));
-app.use(express.json({ limit: '10kb' })); // parse JSON bodies; reject huge ones
+
+// Cross-origin configuration
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN,
+  credentials: true
+}));
+
+// Parse incoming JSON
+app.use(express.json({ limit: '10kb' }));
+
+// Parse cookies
 app.use(cookieParser());
 
+// Health check
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ success: true, status: 'ok' });
+  res.status(200).json({
+    success: true,
+    status: 'ok'
+  });
 });
 
-// Unknown routes. Phase 2 replaces this with the shared error middleware.
-app.use((req, res) => {
-  res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.originalUrl}` });
-});
+// Authentication routes
+app.use('/api/auth', authRoutes);
+
+// Handle unknown routes
+app.use(notFound);
+
+// Centralized error handling — must be last
+app.use(errorHandler);
 
 module.exports = app;
