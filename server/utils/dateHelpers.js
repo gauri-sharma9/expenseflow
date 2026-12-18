@@ -28,7 +28,12 @@ const monthRange = (month) => {
   };
 };
 
+const currentMonth = () => {
+  return new Date().toISOString().slice(0, 7);
+};
+
 module.exports = {
   parseDateOnly,
-  monthRange
+  monthRange,
+  currentMonth
 };

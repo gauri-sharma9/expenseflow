@@ -5,6 +5,7 @@ const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const transactionRoutes = require('./routes/transactionRoutes');
 const authRoutes = require('./routes/authRoutes');
+const budgetRoutes = require('./routes/budgetRoutes');
 const {
   notFound,
   errorHandler
@@ -44,10 +45,16 @@ app.get('/api/health', (req, res) => {
 // Authentication routes
 app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
+
+//Route registration
+app.use('/api/budgets', budgetRoutes)
+
+
 // Handle unknown routes
 app.use(notFound);
 
 // Centralized error handling — must be last
 app.use(errorHandler);
+
 
 module.exports = app;

@@ -22,7 +22,7 @@ const errorHandler = (err, req, res, next) => {
     status = 409;
 
     const field = Object.keys(err.keyPattern || {})[0] || 'value';
-    message = `An account with this ${field} already exists`;
+    message = `A record with this ${field} already exists`;
   } else if (err.name === 'CastError') {
     status = 400;
     message = `Invalid ${err.path}`;
