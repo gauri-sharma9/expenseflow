@@ -6,6 +6,7 @@ const cookieParser = require('cookie-parser');
 const transactionRoutes = require('./routes/transactionRoutes');
 const authRoutes = require('./routes/authRoutes');
 const budgetRoutes = require('./routes/budgetRoutes');
+const analyticsRoutes = require('./routes/analyticsRoutes');
 const {
   notFound,
   errorHandler
@@ -49,6 +50,8 @@ app.use('/api/transactions', transactionRoutes);
 //Route registration
 app.use('/api/budgets', budgetRoutes)
 
+
+app.use('/api/analytics', analyticsRoutes);
 
 // Handle unknown routes
 app.use(notFound);
