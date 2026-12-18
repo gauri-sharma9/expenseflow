@@ -3,7 +3,7 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-
+const transactionRoutes = require('./routes/transactionRoutes');
 const authRoutes = require('./routes/authRoutes');
 const {
   notFound,
@@ -11,6 +11,7 @@ const {
 } = require('./middleware/errorMiddleware');
 
 const app = express();
+app.set('query parser', 'extended');
 
 // Trust the reverse proxy in production
 if (process.env.NODE_ENV === 'production') {
@@ -42,7 +43,7 @@ app.get('/api/health', (req, res) => {
 
 // Authentication routes
 app.use('/api/auth', authRoutes);
-
+app.use('/api/transactions', transactionRoutes);
 // Handle unknown routes
 app.use(notFound);
 
