@@ -1,22 +1,16 @@
 import { useMemo, useState } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  PiggyBank,
-  Plus,
-  RefreshCw,
-} from 'lucide-react';
+import { PiggyBank, Plus, RefreshCw } from 'lucide-react';
 import api from '../api/axios';
 import useBudgets from '../hooks/useBudgets';
 import BudgetCard from '../components/BudgetCard';
 import BudgetForm from '../components/BudgetForm';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
+import MonthPicker from '../components/MonthPicker';
 import {
   currentMonthKey,
   formatINR,
   formatMonthLabel,
-  shiftMonthKey,
 } from '../utils/format';
 
 function BudgetsSkeleton() {
@@ -116,12 +110,6 @@ export default function Budgets() {
     refetch();
   };
 
-  const handleMonthInput = (event) => {
-    if (event.target.value) {
-      setMonth(event.target.value);
-    }
-  };
-
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -133,33 +121,7 @@ export default function Budgets() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center rounded-lg border border-gray-300 bg-white">
-            <button
-              type="button"
-              onClick={() => setMonth((current) => shiftMonthKey(current, -1))}
-              aria-label="Previous month"
-              className="rounded-l-lg p-2 text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              <ChevronLeft size={18} />
-            </button>
-
-            <input
-              type="month"
-              aria-label="Select month"
-              value={month}
-              onChange={handleMonthInput}
-              className="border-x border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-
-            <button
-              type="button"
-              onClick={() => setMonth((current) => shiftMonthKey(current, 1))}
-              aria-label="Next month"
-              className="rounded-r-lg p-2 text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
+          <MonthPicker value={month} onChange={setMonth} />
 
           <button
             type="button"

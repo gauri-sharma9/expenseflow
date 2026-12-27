@@ -9,6 +9,7 @@ import TransactionFilters from '../components/TransactionFilters';
 import Pagination from '../components/Pagination';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { formatINR } from '../utils/format';
 
 const LIMIT = 10;
 
@@ -70,8 +71,11 @@ export default function Transactions() {
 
     setShowForm(false);
     setEditing(null);
-    setPage(1);
-    refetch();
+    if (page !== 1) {
+      setPage(1);
+    } else {
+      refetch();
+    }
   };
 
   const deleteTransaction = async () => {
@@ -110,10 +114,11 @@ export default function Transactions() {
         </div>
 
         <button
+          type="button"
           onClick={openAdd}
-          className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
         >
-          <Plus size={18} />
+          <Plus size={17} aria-hidden="true" />
           Add transaction
         </button>
       </div>
@@ -125,21 +130,27 @@ export default function Transactions() {
       />
 
       {error && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <span>{error}</span>
-          <button onClick={refetch} className="flex items-center gap-2 font-medium">
-            <RefreshCw size={15} />
+          <button
+            type="button"
+            onClick={refetch}
+            className="inline-flex items-center gap-2 rounded-lg px-2.5 py-1 font-medium hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+          >
+            <RefreshCw size={15} aria-hidden="true" />
             Retry
           </button>
         </div>
       )}
 
       {loading && transactions.length === 0 ? (
-        <div className="rounded-xl border bg-white p-10 text-center text-gray-500">
-          Loading transactions...
+        <div className="space-y-3 rounded-xl border border-gray-200 bg-white p-5" aria-busy="true" aria-label="Loading transactions">
+          {[0, 1, 2, 3, 4].map((row) => (
+            <div key={row} className="h-11 w-full animate-pulse rounded-lg bg-gray-100" />
+          ))}
         </div>
-      ) : (
-        <div className={loading ? 'opacity-50' : ''}>
+      ) : error && transactions.length === 0 ? null : (
+        <div className={`transition-opacity ${loading ? 'opacity-60' : ''}`}>
           <TransactionTable
             transactions={transactions}
             onEdit={openEdit}
@@ -179,7 +190,7 @@ export default function Transactions() {
       {deleting && (
         <ConfirmDialog
           title="Delete transaction?"
-          message={`Are you sure you want to delete this ${deleting.type} of ₹${(deleting.amountPaise / 100).toFixed(2)}? This action cannot be undone.`}
+          message={`Are you sure you want to delete this ${deleting.type} of ${formatINR(deleting.amountPaise)}? This action cannot be undone.`}
           onConfirm={deleteTransaction}
           onCancel={() => setDeleting(null)}
         />
