@@ -10,6 +10,12 @@ const dateFmt = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'UTC',
 });
 
+const monthLabelFmt = new Intl.DateTimeFormat('en-IN', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
 export const formatINR = (paise) => inr.format(paise / 100);
 
 export const paiseToRupees = (paise) =>
@@ -17,3 +23,19 @@ export const paiseToRupees = (paise) =>
 
 export const formatDate = (iso) =>
   dateFmt.format(new Date(iso));
+
+export const currentMonthKey = () =>
+  new Date().toISOString().slice(0, 7);
+
+export const shiftMonthKey = (monthKey, delta) => {
+  const [year, month] = monthKey.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1 + delta, 1))
+    .toISOString()
+    .slice(0, 7);
+};
+
+export const formatMonthLabel = (monthKey) => {
+  if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey || '';
+  const [year, month] = monthKey.split('-').map(Number);
+  return monthLabelFmt.format(new Date(Date.UTC(year, month - 1, 1)));
+};
