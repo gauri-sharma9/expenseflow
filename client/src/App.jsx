@@ -1,21 +1,33 @@
-import { useEffect, useState } from 'react';
-import axios from 'axios';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import Layout from './components/Layout';
+
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
+import Transactions from './pages/Transactions';
+import Budgets from './pages/Budgets';
+import Analytics from './pages/Analytics';
 
 export default function App() {
-  const [status, setStatus] = useState('Checking API...');
-
-  useEffect(() => {
-    axios.get('/api/health')
-      .then((res) => setStatus(`API status: ${res.data.status}`))
-      .catch(() => setStatus('Cannot reach the API. Is the server running?'));
-  }, []);
-
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="rounded-xl bg-white p-8 text-center shadow">
-        <h1 className="text-2xl font-bold text-indigo-600">ExpenseFlow</h1>
-        <p className="mt-2 text-gray-600">{status}</p>
-      </div>
-    </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route element={<Layout />}>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/transactions" element={<Transactions />} />
+              <Route path="/budgets" element={<Budgets />} />
+              <Route path="/analytics" element={<Analytics />} />
+            </Route>
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
