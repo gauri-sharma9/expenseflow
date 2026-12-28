@@ -1,4 +1,6 @@
 
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -15,9 +17,9 @@ const {
 const app = express();
 app.set('query parser', 'extended');
 
-// Trust the reverse proxy in production
+// Trust the Cloud Run proxy in production
 if (process.env.NODE_ENV === 'production') {
-  app.set('trust proxy', 2);
+  app.set('trust proxy', 1);
 }
 
 // Security headers
@@ -52,6 +54,27 @@ app.use('/api/budgets', budgetRoutes)
 
 
 app.use('/api/analytics', analyticsRoutes);
+
+// Serve built React frontend from the same origin in production
+if (process.env.NODE_ENV === 'production') {
+  const clientDistPath = path.join(__dirname, '..', 'client', 'dist');
+
+  if (fs.existsSync(clientDistPath)) {
+    app.use(express.static(clientDistPath, { index: false }));
+
+    app.get('/{*splat}', (req, res, next) => {
+      if (
+        req.path === '/api' ||
+        req.path.startsWith('/api/') ||
+        req.path.startsWith('/assets/')
+      ) {
+        return next();
+      }
+
+      return res.sendFile(path.join(clientDistPath, 'index.html'));
+    });
+  }
+}
 
 // Handle unknown routes
 app.use(notFound);

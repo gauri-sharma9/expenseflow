@@ -1,0 +1,29 @@
+# Version control and local metadata
+.git
+.gitignore
+.vscode
+screenshots
+README.md
+CODE0_LOG.md
+
+# Dependencies and build output (installed/built inside Docker)
+node_modules
+**/node_modules
+client/dist
+
+# Environment files and secrets (never copy into the image)
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Logs and test artifacts
+*.log
+server/tests
+server/test-output.txt
+server/scripts
+coverage
+
+# Root duplicate package manifests (unused by client/ and server/)
+/package.json
+/package-lock.json
