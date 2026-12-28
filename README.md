@@ -1,19 +1,70 @@
 # ExpenseFlow
 
-Personal expense and income tracker with monthly category budgets and financial analytics, built with the MERN stack.
+A full-stack personal finance tracker for managing income, expenses, monthly budgets, and spending analytics.
 
-ExpenseFlow stores monetary amounts in integer paise to prevent floating-point rounding drift, authenticates users with `HttpOnly` JWT cookies, scopes every query and mutation to the authenticated user, and presents responsive dashboards and charts across desktop and mobile viewports.
+<p align="left">
+  <a href="https://expenseflow-eight-steel.vercel.app"><strong>Live application</strong></a>
+  ·
+  <a href="https://github.com/gauri-sharma9/expenseflow"><strong>Source code</strong></a>
+  ·
+  <a href="https://expenseflow-api-3129.onrender.com/api/health"><strong>API health</strong></a>
+</p>
+
+ExpenseFlow is built with the MERN stack. It provides a responsive dashboard, transaction management, monthly category budgets, and analytics. The backend stores monetary values as integer paise to avoid floating-point rounding errors, uses JWT authentication in HttpOnly cookies, and scopes database operations to the authenticated user.
+
+---
+
+## Screenshots
+
+<!-- Add sanitized screenshots using the paths below. Use demo data only. -->
+| Dashboard | Transactions |
+|---|---|
+| ![ExpenseFlow dashboard](screenshots/dashboard.png) | ![ExpenseFlow transactions](screenshots/transactions.png) |
+
+| Budgets | Analytics |
+|---|---|
+| ![ExpenseFlow budgets](screenshots/budgets.png) | ![ExpenseFlow analytics](screenshots/analytics.png) |
+
+If these screenshots are not yet in the repository, add them to `screenshots/` or remove this section until they are ready. Do not include real financial information, personal email addresses, passwords, session cookies, or tokens.
 
 ---
 
 ## Features
 
-- **Authentication & sessions:** Register, log in, restore session via `/api/auth/me`, and log out using `HttpOnly` JWT cookies and `bcryptjs` (12 salt rounds).
-- **Dashboard:** Monthly KPI summary cards (income, expenses, net balance with surplus/deficit status and savings rate, transaction count), income-vs-expense bar chart, and the latest 5 transactions for the selected month.
-- **Transactions:** Create, edit, delete (with confirmation dialog), debounced description search, type/category/month filters, and server-side pagination.
-- **Monthly budgets:** Create/update (upsert) and delete monthly spending limits by expense category, with progress bars and icon + text status cues at `< 80%` (**On track**), `>= 80%` (**Warning**), `100%` (**Limit reached**), and `> 100%` (**Over budget**). Lists unbudgeted expense categories with one-click budget creation.
-- **Analytics:** Monthly category breakdown (donut chart + accessible table) toggled between expenses and income, plus multi-month trends (`3`, `6`, or `12` months) combining income bars, expense bars, and a net balance line with zero-filled months and negative-net reference line.
-- **Accessibility & UX:** Keyboard skip link, associated form labels, `focus-visible` states, Escape-to-close modals with body scroll lock, loading skeletons, retryable error states, offline connection messages, and lazy-loaded route chunks.
+### Authentication and account security
+- User registration, login, session restoration, and logout.
+- JWT-based authentication stored in an `HttpOnly` cookie.
+- Password hashing with `bcryptjs`.
+- Protected routes and user-scoped database queries.
+
+### Dashboard
+- Monthly income, expense, net balance, and transaction-count summaries.
+- Income-versus-expenses chart.
+- Recent transactions for the selected month.
+
+### Transaction management
+- Create, edit, view, and delete income and expense transactions.
+- Search by description.
+- Filter by transaction type, category, and month.
+- Server-side pagination.
+- INR formatting.
+
+### Monthly budgets
+- Create or update a monthly budget by expense category.
+- Track spending progress against each budget.
+- Status cues for on-track, warning, limit-reached, and over-budget states.
+- Identify expense categories without a budget.
+
+### Analytics
+- Income and expense breakdown by category.
+- Category share percentages.
+- Monthly income, expense, and net-balance trends across selectable time windows.
+
+### User experience
+- Responsive layout for desktop and mobile.
+- Loading, empty, and error states.
+- Accessible form labels and keyboard-focused interactions.
+- Confirmation before destructive actions.
 
 ---
 
@@ -21,156 +72,188 @@ ExpenseFlow stores monetary amounts in integer paise to prevent floating-point r
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React 19, Vite 8, Tailwind CSS 4, React Router 7, Axios, Recharts, lucide-react, date-fns |
-| Backend | Node.js, Express 5, Mongoose 9, MongoDB Atlas |
-| Auth & Security | JWT (`HS256`) in `HttpOnly` cookie, `bcryptjs`, `express-validator`, `helmet`, `cors`, `express-rate-limit` |
-| Testing | Jest 30, Supertest 7, `mongodb-memory-server` 12 |
+| Frontend | React 19, Vite 8, Tailwind CSS 4 |
+| Routing and UI | React Router 7, lucide-react |
+| Charts and dates | Recharts, date-fns |
+| HTTP client | Axios |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB Atlas, Mongoose 9 |
+| Authentication | JWT, bcryptjs, HttpOnly cookies |
+| Validation and security | express-validator, Helmet, CORS, express-rate-limit |
+| Testing | Jest, Supertest, mongodb-memory-server |
+| Deployment | Vercel (frontend), Render (backend) |
 
 ---
 
-## Architecture & data flow
-
-```mermaid
-flowchart LR
-    U["Browser (React 19 + Vite)"] -->|"/api/* (cookies, Vite proxy in dev)"| A["Express 5 REST API"]
-    A -->|"helmet · cors · cookie-parser · rate-limit"| M["Auth & Validation Middleware"]
-    M -->|"userId-scoped queries & aggregations"| S["Controllers & Services"]
-    S -->|"Mongoose 9 (integer paise, UTC dates)"| D[("MongoDB Atlas")]
-```
-
-- **Currency:** Values entered in the UI as rupees (up to 2 decimal places) are validated and stored as integer paise (`amountPaise`, `limitPaise`) on the backend and formatted in INR (`en-IN`) on the client.
-- **Dates:** Transaction dates are parsed as UTC date-only values (`YYYY-MM-DDT00:00:00.000Z`), and monthly summaries, budgets, and trend windows use UTC month boundaries.
-
----
-
-## Project structure
+## Architecture
 
 ```text
-expenseflow/
-├── client/                     # React 19 + Vite 8 frontend
-│   ├── index.html
-│   ├── package.json
-│   ├── vite.config.js          # Proxies /api -> http://localhost:5000 in dev
-│   └── src/
-│       ├── api/axios.js        # Shared Axios client with 401 session redirect
-│       ├── components/         # Charts, forms, modals, filters, layout, MonthPicker
-│       ├── context/            # AuthContext provider and useAuth hook
-│       ├── hooks/              # useDashboard, useTransactions, useBudgets, useAnalytics, useDebounce
-│       ├── pages/              # Login, Register, Dashboard, Transactions, Budgets, Analytics
-│       └── utils/              # constants, INR/date formatting, error message helper
-├── server/                     # Express 5 + Mongoose 9 backend
-│   ├── .env.example
-│   ├── app.js                  # Express middleware and route registration
-│   ├── server.js               # Environment check, DB connect, HTTP listen
-│   ├── config/db.js
-│   ├── controllers/
-│   ├── middleware/             # authMiddleware, errorMiddleware, validateRequest
-│   ├── models/                 # User, Transaction, Budget
-│   ├── routes/
-│   ├── services/               # analyticsService, budgetService
-│   ├── tests/                  # auth, transactions, budgets, budgetStatus, analytics, dateHelpers
-│   ├── utils/
-│   └── validators/
-└── screenshots/                # Add demo-data screenshots before final showcase
+Browser
+  |
+  | React application
+  | Vercel production hosting
+  |
+  | /api/* requests (Vercel rewrite)
+  v
+Express REST API
+  |-- Authentication and validation middleware
+  |-- Transaction, budget, and analytics routes
+  |-- Controllers and services
+  |
+  v
+MongoDB Atlas
 ```
 
----
+In production, Vercel rewrites `/api/*` requests to the Render API. This keeps browser API requests on the frontend origin and supports the application's first-party HttpOnly authentication cookie.
 
-## API summary
-
-All protected routes require a valid `token` `HttpOnly` cookie and return data scoped to the authenticated user.
-
-| Group | Method | Endpoint | Purpose |
-|---|---|---|---|
-| Health | `GET` | `/api/health` | Service health check |
-| Auth | `POST` | `/api/auth/register` | Create account and set auth cookie (rate-limited) |
-| Auth | `POST` | `/api/auth/login` | Authenticate and set auth cookie (rate-limited) |
-| Auth | `POST` | `/api/auth/logout` | Clear auth cookie |
-| Auth | `GET` | `/api/auth/me` | Return current authenticated user |
-| Transactions | `POST` | `/api/transactions` | Create income or expense transaction |
-| Transactions | `GET` | `/api/transactions` | List with `page`, `limit` (1–100), `type`, `category`, `month`, `search` |
-| Transactions | `GET` | `/api/transactions/:id` | Fetch single owned transaction |
-| Transactions | `PUT` | `/api/transactions/:id` | Update owned transaction |
-| Transactions | `DELETE` | `/api/transactions/:id` | Delete owned transaction |
-| Budgets | `PUT` | `/api/budgets` | Create or update budget for `(category, month)` |
-| Budgets | `GET` | `/api/budgets` | List budgets (optional `month=YYYY-MM`) |
-| Budgets | `GET` | `/api/budgets/status` | Spending progress, status thresholds, and unbudgeted categories |
-| Budgets | `DELETE` | `/api/budgets/:id` | Delete owned budget |
-| Analytics | `GET` | `/api/analytics/summary` | Monthly income, expenses, net balance, and counts |
-| Analytics | `GET` | `/api/analytics/categories` | Category totals, counts, and share percentages (`type=expense|income`) |
-| Analytics | `GET` | `/api/analytics/trends` | Zero-filled monthly series (`months=1..12`) |
+### Money and date handling
+- Amounts are entered and displayed in Indian rupees.
+- The backend converts amounts to integer paise (`amountPaise` and `limitPaise`) for storage.
+- Transaction dates are handled as date-only UTC values.
+- Monthly summaries, budgets, and trend windows use consistent month boundaries.
 
 ---
 
-## Local setup (Windows PowerShell)
+## Live deployment
+
+| Component | Deployment |
+|---|---|
+| Frontend | [ExpenseFlow on Vercel](https://expenseflow-eight-steel.vercel.app) |
+| Backend | [ExpenseFlow API on Render](https://expenseflow-api-3129.onrender.com) |
+| Health endpoint | [GET `/api/health`](https://expenseflow-api-3129.onrender.com/api/health) |
+| Database | MongoDB Atlas |
+
+### Production configuration
+
+The backend is deployed from the `server/` directory on Render. The frontend is deployed from `client/` on Vercel.
+
+Configure these environment variables in the hosting provider. Never commit actual secret values.
+
+#### Backend (`server/`)
+
+| Variable | Purpose |
+|---|---|
+| `NODE_ENV` | Set to `production` |
+| `PORT` | Supplied by the hosting platform |
+| `MONGO_URI` | MongoDB Atlas connection string |
+| `JWT_SECRET` | Strong, unique production signing secret |
+| `CLIENT_ORIGIN` | Exact production Vercel origin |
+
+#### Frontend (`client/`)
+
+The frontend uses a relative `/api` base URL. The Vercel rewrite configuration in `client/vercel.json` forwards API requests to the Render backend.
+
+---
+
+## Local development
 
 ### Prerequisites
+- Node.js (LTS recommended) and npm.
+- A MongoDB Atlas cluster or a local MongoDB instance.
 
-- Node.js (LTS recommended) and npm
-- A MongoDB Atlas cluster (or local MongoDB URI)
+### 1. Clone the repository
 
-### 1. Configure environment variables
+```bash
+git clone https://github.com/gauri-sharma9/expenseflow.git
+cd expenseflow
+```
 
-Copy `server/.env.example` to `server/.env` and fill in your values (never commit `server/.env`):
+### 2. Configure the backend environment
+
+In PowerShell:
 
 ```powershell
 Copy-Item .\server\.env.example .\server\.env
 ```
 
-Required variables in `server/.env`:
+Set the values in `server/.env`:
 
 ```env
 NODE_ENV=development
 PORT=5000
-MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/expenseflow?retryWrites=true&w=majority
-JWT_SECRET=<long-random-secret>
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster-host>/expenseflow?retryWrites=true&w=majority
+JWT_SECRET=<your-long-random-secret>
 CLIENT_ORIGIN=http://localhost:5173
 ```
 
-> If MongoDB Atlas rejects connections after changing Wi-Fi or VPN networks, add your current public IP under **Atlas → Security → Network Access**.
+Use your own MongoDB connection string and a unique local JWT secret. Keep `.env` files out of version control.
 
-### 2. Install dependencies
+### 3. Install dependencies
+
+Open two terminal windows.
+
+Backend:
 
 ```powershell
 cd server
 npm install
+```
 
-cd ..\client
+Frontend:
+
+```powershell
+cd client
 npm install
 ```
 
-### 3. Run the application
+### 4. Start the application
 
-Open two PowerShell terminals:
-
-**Backend (`http://localhost:5000`):**
+Backend terminal:
 
 ```powershell
 cd server
 npm run dev
 ```
 
-**Frontend (`http://localhost:5173`):**
+Frontend terminal:
 
 ```powershell
 cd client
 npm run dev
 ```
 
-Vite proxies `/api` requests to `http://localhost:5000` in development.
+Open the Vite development URL shown in the terminal (normally `http://localhost:5173`). The Vite development server proxies `/api` requests to the backend at `http://localhost:5000`.
 
 ---
 
-## Testing, lint, and build
+## API overview
 
-**Backend test suite (uses `mongodb-memory-server` — no Atlas connection required):**
+Protected endpoints require a valid authentication cookie.
+
+| Area | Method | Endpoint | Description |
+|---|---|---|---|
+| Health | `GET` | `/api/health` | Service health check |
+| Auth | `POST` | `/api/auth/register` | Register an account |
+| Auth | `POST` | `/api/auth/login` | Log in and set the session cookie |
+| Auth | `POST` | `/api/auth/logout` | Log out and clear the cookie |
+| Auth | `GET` | `/api/auth/me` | Get the current user |
+| Transactions | `POST` | `/api/transactions` | Create a transaction |
+| Transactions | `GET` | `/api/transactions` | List transactions with filters and pagination |
+| Transactions | `GET` | `/api/transactions/:id` | Get one transaction |
+| Transactions | `PUT` | `/api/transactions/:id` | Update a transaction |
+| Transactions | `DELETE` | `/api/transactions/:id` | Delete a transaction |
+| Budgets | `PUT` | `/api/budgets` | Create or update a monthly category budget |
+| Budgets | `GET` | `/api/budgets` | List budgets |
+| Budgets | `GET` | `/api/budgets/status` | Get budget progress and status |
+| Budgets | `DELETE` | `/api/budgets/:id` | Delete a budget |
+| Analytics | `GET` | `/api/analytics/summary` | Monthly financial summary |
+| Analytics | `GET` | `/api/analytics/categories` | Category totals and percentages |
+| Analytics | `GET` | `/api/analytics/trends` | Multi-month income, expense, and net trends |
+
+The transactions list endpoint supports query parameters such as `page`, `limit`, `type`, `category`, `month`, and `search`. Analytics endpoints accept parameters for the requested type or time window.
+
+---
+
+## Testing and quality checks
+
+Run backend tests:
 
 ```powershell
 cd server
 npm test
 ```
 
-**Frontend lint and production build:**
+Run frontend lint and production build:
 
 ```powershell
 cd client
@@ -178,43 +261,78 @@ npm run lint
 npm run build
 ```
 
-Latest verified results in this repository:
-- Backend `npm test`: **6 suites passed, 60 tests passed**
-- Frontend `npm run lint`: **0 errors, 0 warnings**
-- Frontend `npm run build`: **passed** (entry chunk `336.95 kB`, gzip `109.05 kB`; routes code-split)
+The repository's recorded verification results include:
+- Backend: 6 test suites and 60 tests passed.
+- Frontend: lint completed with 0 errors and 0 warnings.
+- Frontend production build completed successfully.
+
+Run these commands again after making changes to confirm the current checkout still passes.
 
 ---
 
-## Security & production deployment
+## Security notes
 
-### Security controls in place
-
-- Passwords hashed with `bcryptjs` (12 rounds); password field is `select: false` and stripped in `toJSON`.
-- JWT signed and verified explicitly with `HS256` and stored in an `HttpOnly`, `SameSite=Lax`, `path=/` cookie (`secure: true` when `NODE_ENV=production`).
-- No tokens or credentials are stored in `localStorage`, `sessionStorage`, or readable cookies.
-- Request validation via `express-validator`, rate limiting on `/api/auth/register` and `/api/auth/login` (`20` requests / `15 min`), `helmet` headers, `10kb` JSON body limit, and escaped regex search input.
-- Every database query and mutation filters by `req.user._id`.
-
-### Recommended deployment topology
-
-> **Deployment status:** Not yet deployed. Add and verify the live HTTPS URL here after completing deployment.
-
-1. **Backend (e.g., Render or Railway):**
-   - Root directory: `server`
-   - Start command: `npm start`
-   - Environment variables: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`
-   - Configure MongoDB Atlas Network Access for the backend host.
-2. **Frontend (e.g., Vercel):**
-   - Root directory: `client`
-   - Build command: `npm run build`
-   - Output directory: `dist`
-3. **Cookie & CORS topology:**
-   - **Recommended (same-site proxy):** Configure a rewrite rule on the frontend host so `/api/*` proxies to the backend service. This keeps the `token` cookie first-party so `SameSite=Lax; Secure; HttpOnly` works reliably without loosening CSRF protection.
-   - **Alternative (separate domains):** Cross-site cookies require `SameSite=None; Secure`, exact credentialed CORS (`CLIENT_ORIGIN`), HTTPS on both origins, and an explicit CSRF mitigation review before switching cookie settings.
-4. **Post-deploy verification:** Test registration, login, session persistence on hard refresh, transaction CRUD/filters/pagination, budgets (80%/100%/exceeded), analytics charts, and logout over the live HTTPS URL.
+- Passwords are hashed; plaintext passwords should never be stored.
+- Authentication tokens are held in HttpOnly cookies rather than browser local storage.
+- Protected database operations are scoped to the authenticated user.
+- Request validation, authentication rate limiting, and Helmet security headers are enabled.
+- Keep `server/.env`, production secrets, database credentials, and session tokens private.
+- Use synthetic data in screenshots and demo accounts. Do not publish a real user's financial data or credentials.
 
 ---
 
-## Screenshots
+## Repository structure
 
-The `screenshots/` directory is currently empty. Add screenshots using demo/dummy data only (never include real financial records, tokens, or personal emails).
+```text
+expenseflow/
+├── client/
+│   ├── public/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   └── utils/
+│   ├── vercel.json
+│   └── package.json
+├── server/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   ├── tests/
+│   ├── utils/
+│   ├── validators/
+│   ├── app.js
+│   ├── server.js
+│   └── package.json
+├── screenshots/
+├── Dockerfile
+└── README.md
+```
+
+---
+
+## Future improvements
+
+Potential next steps for the project:
+- Add exportable transaction reports.
+- Add recurring transactions.
+- Add richer date-range and comparison filters.
+- Add automated end-to-end tests for critical user journeys.
+- Add monitoring and error reporting for production.
+
+---
+
+## Author
+
+**Gauri Sharma**
+
+- GitHub: [@gauri-sharma9](https://github.com/gauri-sharma9)
+
+---
+
+*ExpenseFlow is a portfolio project. It is intended for personal finance tracking and demonstration purposes, not as a banking, accounting, or investment-advisory service.*
