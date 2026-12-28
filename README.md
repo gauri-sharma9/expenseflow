@@ -25,7 +25,7 @@ ExpenseFlow is built with the MERN stack. It provides a responsive dashboard, tr
 |---|---|
 | ![ExpenseFlow budgets](screenshots/budgets.png) | ![ExpenseFlow analytics](screenshots/analytics.png) |
 
-If these screenshots are not yet in the repository, add them to `screenshots/` or remove this section until they are ready. Do not include real financial information, personal email addresses, passwords, session cookies, or tokens.
+
 
 ---
 
